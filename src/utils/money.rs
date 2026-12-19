@@ -15,8 +15,7 @@ impl Dollar {
     }
 
     pub fn times(&mut self, multiplier: i32) -> Dollar {
-        self.amount *= multiplier;
-        todo!()
+        Dollar::new(self.amount * multiplier)
     }
 }
 
