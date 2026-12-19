@@ -98,4 +98,10 @@ mod tests {
         assert!(!dollar(5).equals(&franc(5)));
         assert!(!franc(5).equals(&dollar(5)));
     }
+
+    #[test]
+    fn test_currency() {
+        assert_eq!("USD", dollar(1).currency());
+        assert_eq!("CHF", franc(1).currency());
+    }
 }
