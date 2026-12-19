@@ -19,7 +19,7 @@ impl Dollar {
     }
 
     pub fn equals(&self, other: &Dollar) -> bool {
-        true
+        self.amount == other.amount
     }
 }
 
