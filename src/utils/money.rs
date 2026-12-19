@@ -17,8 +17,10 @@ impl Dollar {
     pub fn times(&self, multiplier: i32) -> Dollar {
         Dollar::new(self.amount * multiplier)
     }
+}
 
-    pub fn equals(&self, other: &Dollar) -> bool {
+impl PartialEq for Dollar {
+    fn eq(&self, other: &Self) -> bool {
         self.amount == other.amount
     }
 }
@@ -40,7 +42,7 @@ mod tests {
 
     #[test]
     fn test_equality() {
-        assert!(Dollar::new(5).equals(&Dollar::new(5)));
-        assert!(!Dollar::new(5).equals(&Dollar::new(6)));
+        assert!(Dollar::new(5) == Dollar::new(5));
+        assert!(Dollar::new(5) != Dollar::new(6));
     }
 }
