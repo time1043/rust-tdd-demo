@@ -5,6 +5,7 @@
 // .times()
 // .amount
 
+#[derive(PartialEq)]
 pub struct Dollar {
     amount: i32,
 }
@@ -16,12 +17,6 @@ impl Dollar {
 
     pub fn times(&self, multiplier: i32) -> Dollar {
         Dollar::new(self.amount * multiplier)
-    }
-}
-
-impl PartialEq for Dollar {
-    fn eq(&self, other: &Self) -> bool {
-        self.amount == other.amount
     }
 }
 
