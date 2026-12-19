@@ -1,15 +1,17 @@
 #![allow(dead_code)]
 
+use std::any::TypeId;
+
 // Dollar
 // ::new()
 // .times()
 // .amount
 
-pub trait Money {
+pub trait Money: 'static {
     fn amount(&self) -> i32;
 
     fn equals<T: Money>(&self, other: &T) -> bool {
-        self.amount() == other.amount()
+        self.amount() == other.amount() && TypeId::of::<Self>() == TypeId::of::<T>()
     }
 }
 
