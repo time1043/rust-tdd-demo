@@ -25,7 +25,7 @@ impl Money for Dollar {
     }
 
     fn currency(&self) -> &str {
-        "USD"
+        self.currency
     }
 
     fn times(&self, multiplier: i32) -> impl Money {
@@ -39,7 +39,7 @@ impl Money for Franc {
     }
 
     fn currency(&self) -> &str {
-        "CHF"
+        self.currency
     }
 
     fn times(&self, multiplier: i32) -> impl Money {
@@ -49,21 +49,29 @@ impl Money for Franc {
 
 pub struct Dollar {
     amount: i32,
+    currency: &'static str,
 }
 
 impl Dollar {
     pub fn new(amount: i32) -> Self {
-        Self { amount }
+        Self {
+            amount,
+            currency: "USD",
+        }
     }
 }
 
 pub struct Franc {
     amount: i32,
+    currency: &'static str,
 }
 
 impl Franc {
     pub fn new(amount: i32) -> Self {
-        Self { amount }
+        Self {
+            amount,
+            currency: "CHF",
+        }
     }
 }
 
