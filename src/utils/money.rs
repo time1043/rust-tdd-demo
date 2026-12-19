@@ -55,13 +55,17 @@ impl Franc {
     }
 }
 
+pub fn dollar(amount: i32) -> impl Money {
+    Dollar::new(amount)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn test_dollar_multiplication() {
-        let five = Dollar::new(5);
+        let five = dollar(5);
 
         assert!(Dollar::new(10).equals(&five.times(2)));
 
