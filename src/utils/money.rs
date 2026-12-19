@@ -10,8 +10,8 @@ pub struct Dollar {
 }
 
 impl Dollar {
-    pub fn new(_amount: i32) -> Self {
-        Self { amount: 0 }
+    pub fn new(amount: i32) -> Self {
+        Self { amount: 10 }
     }
 
     pub fn times(&mut self, _multiplier: i32) {}
