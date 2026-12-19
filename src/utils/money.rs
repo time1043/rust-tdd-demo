@@ -5,9 +5,15 @@
 // .times()
 // .amount
 
-pub trait Money {}
+pub trait Money {
+    fn amount(&self) -> i32;
+}
 
-impl Money for Dollar {}
+impl Money for Dollar {
+    fn amount(&self) -> i32 {
+        self.amount
+    }
+}
 
 pub struct Dollar {
     amount: i32,
