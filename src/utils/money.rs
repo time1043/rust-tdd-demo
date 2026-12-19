@@ -10,6 +10,8 @@ use std::any::TypeId;
 pub trait Money: 'static {
     fn amount(&self) -> i32;
 
+    fn currency(&self) -> &str;
+
     fn equals<T: Money>(&self, other: &T) -> bool {
         self.amount() == other.amount() && TypeId::of::<Self>() == TypeId::of::<T>()
     }
@@ -22,6 +24,10 @@ impl Money for Dollar {
         self.amount
     }
 
+    fn currency(&self) -> &str {
+        "USD"
+    }
+
     fn times(&self, multiplier: i32) -> impl Money {
         dollar(self.amount * multiplier)
     }
@@ -30,6 +36,10 @@ impl Money for Dollar {
 impl Money for Franc {
     fn amount(&self) -> i32 {
         self.amount
+    }
+
+    fn currency(&self) -> &str {
+        "CHF"
     }
 
     fn times(&self, multiplier: i32) -> impl Money {
