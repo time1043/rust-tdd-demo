@@ -36,7 +36,7 @@ impl Dollar {
         Self { amount }
     }
 
-    pub fn times(&self, multiplier: i32) -> Dollar {
+    pub fn times(&self, multiplier: i32) -> impl Money {
         Dollar::new(self.amount * multiplier)
     }
 }
@@ -50,7 +50,7 @@ impl Franc {
         Self { amount }
     }
 
-    pub fn times(&self, multiplier: i32) -> Franc {
+    pub fn times(&self, multiplier: i32) -> impl Money {
         Franc::new(self.amount * multiplier)
     }
 }
