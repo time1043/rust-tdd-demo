@@ -14,9 +14,9 @@ impl Dollar {
         Self { amount }
     }
 
-    pub fn times(&mut self, multiplier: i32) {
-        // self.amount = 5 * 2;
+    pub fn times(&mut self, multiplier: i32) -> Dollar {
         self.amount *= multiplier;
+        todo!()
     }
 }
 
