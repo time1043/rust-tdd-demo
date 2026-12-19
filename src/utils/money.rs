@@ -82,5 +82,8 @@ mod tests {
 
         assert!(Franc::new(5).equals(&Franc::new(5)));
         assert!(!Franc::new(5).equals(&Franc::new(6)));
+
+        assert!(!Dollar::new(5).equals(&Franc::new(5)));
+        assert!(!Franc::new(5).equals(&Dollar::new(5)));
     }
 }
