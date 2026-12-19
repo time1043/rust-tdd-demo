@@ -5,6 +5,10 @@
 // .times()
 // .amount
 
+pub trait Money {}
+
+impl Money for Dollar {}
+
 pub struct Dollar {
     amount: i32,
 }
