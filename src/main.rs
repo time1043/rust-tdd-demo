@@ -1,5 +1,4 @@
-mod utils;
-use utils::math::add;
+use rust_tdd_demo::utils::math::add;
 
 fn main() {
     let result = add(2, 3);
