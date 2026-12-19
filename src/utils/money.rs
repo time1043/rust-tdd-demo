@@ -28,12 +28,21 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_multiplication() {
+    fn test_dollar_multiplication() {
         let five = Dollar::new(5);
 
         assert!(Dollar::new(10).equals(&five.times(2)));
 
         assert!(Dollar::new(15).equals(&five.times(3)));
+    }
+
+    #[test]
+    fn test_franc_multiplication() {
+        let five = Franc::new(5);
+
+        assert!(Franc::new(10).equals(&five.times(2)));
+
+        assert!(Franc::new(15).equals(&five.times(3)));
     }
 
     #[test]
