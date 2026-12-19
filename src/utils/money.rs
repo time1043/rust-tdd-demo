@@ -1,3 +1,22 @@
+#![allow(dead_code)]
+
+// Dollar
+// ::new()
+// .times()
+// .amount
+
+pub struct Dollar {
+    amount: i32,
+}
+
+impl Dollar {
+    pub fn new(_amount: i32) -> Self {
+        Self { amount: 0 }
+    }
+
+    pub fn times(&mut self, _multiplier: i32) {}
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
