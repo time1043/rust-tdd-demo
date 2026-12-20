@@ -15,7 +15,7 @@ pub fn franc(amount: i32) -> Money {
     Money::new(amount, "CHF")
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Money {
     amount: i32,
     currency: &'static str,
@@ -66,6 +66,17 @@ impl Bank {
 
     pub fn reduce(&self, _source: &dyn Expression, _to: &str) -> Money {
         dollar(10)
+    }
+}
+
+pub struct Sum {
+    pub augend: Money,
+    pub addend: Money,
+}
+
+impl Sum {
+    pub fn new(augend: Money, addend: Money) -> Self {
+        Self { augend, addend }
     }
 }
 
