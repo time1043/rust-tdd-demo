@@ -38,10 +38,6 @@ impl Money {
     pub fn times(&self, multiplier: i32) -> Self {
         Self::new(self.amount * multiplier, self.currency)
     }
-
-    pub fn plus(&self, addend: &Self) -> Sum {
-        Sum::new(*self, *addend)
-    }
 }
 
 impl fmt::Display for Money {
@@ -55,6 +51,10 @@ impl fmt::Display for Money {
 
 pub trait Expression {
     fn reduce(&self, bank: &Bank, to: &'static str) -> Money;
+
+    fn plus<E: Expression>(self, addend: E) -> Sum<Self, E>
+    where
+        Self: Sized;
 }
 
 impl Expression for Money {
@@ -62,12 +62,21 @@ impl Expression for Money {
         let rate = bank.rate(self.currency, to);
         Money::new(self.amount / rate, to)
     }
+
+    fn plus<E: Expression>(self, addend: E) -> Sum<Self, E> {
+        Sum::new(self, addend)
+    }
 }
 
-impl Expression for Sum {
-    fn reduce(&self, _bank: &Bank, to: &'static str) -> Money {
-        let amount = self.augend.amount + self.addend.amount;
-        Money::new(amount, to)
+impl<A: Expression, B: Expression> Expression for Sum<A, B> {
+    fn reduce(&self, bank: &Bank, to: &'static str) -> Money {
+        let augend = self.augend.reduce(bank, to);
+        let addend = self.addend.reduce(bank, to);
+        Money::new(augend.amount + addend.amount, to)
+    }
+
+    fn plus<E: Expression>(self, _addend: E) -> Sum<Self, E> {
+        todo!()
     }
 }
 
@@ -97,13 +106,13 @@ impl Bank {
     }
 }
 
-pub struct Sum {
-    pub augend: Money,
-    pub addend: Money,
+pub struct Sum<A: Expression, B: Expression> {
+    pub augend: A,
+    pub addend: B,
 }
 
-impl Sum {
-    pub fn new(augend: Money, addend: Money) -> Self {
+impl<A: Expression, B: Expression> Sum<A, B> {
+    pub fn new(augend: A, addend: B) -> Self {
         Self { augend, addend }
     }
 }
@@ -151,7 +160,7 @@ mod tests {
     #[test]
     fn test_simple_addition() {
         let five = dollar(5);
-        let sum = five.plus(&five);
+        let sum = five.plus(five);
 
         let bank = Bank::new();
         let reduced = bank.reduce(&sum, "USD");
@@ -161,7 +170,7 @@ mod tests {
     #[test]
     fn test_plus_returns_sum() {
         let five = dollar(5);
-        let sum = five.plus(&five);
+        let sum = five.plus(five);
 
         assert_eq!(five, sum.augend);
         assert_eq!(five, sum.addend);
@@ -195,5 +204,17 @@ mod tests {
     #[test]
     fn test_identity_rate() {
         assert_eq!(1, Bank::new().rate("USD", "USD"));
+    }
+
+    #[test]
+    fn test_mixed_addition() {
+        let five_bucks = dollar(5);
+        let ten_francs = franc(10);
+
+        let mut bank = Bank::new();
+        bank.add_rate("CHF", "USD", 2);
+
+        let reduced = bank.reduce(&five_bucks.plus(ten_francs), "USD");
+        assert_eq!(dollar(10), reduced);
     }
 }
