@@ -7,19 +7,19 @@ use std::any::TypeId;
 // .times()
 // .amount
 
-pub trait Money: 'static {
+pub trait AnyMoney: 'static {
     fn amount(&self) -> i32;
 
     fn currency(&self) -> &str;
 
-    fn equals<T: Money>(&self, other: &T) -> bool {
+    fn equals<T: AnyMoney>(&self, other: &T) -> bool {
         self.amount() == other.amount() && TypeId::of::<Self>() == TypeId::of::<T>()
     }
 
-    fn times(&self, multiplier: i32) -> impl Money;
+    fn times(&self, multiplier: i32) -> impl AnyMoney;
 }
 
-impl Money for Dollar {
+impl AnyMoney for Dollar {
     fn amount(&self) -> i32 {
         self.amount
     }
@@ -28,12 +28,12 @@ impl Money for Dollar {
         self.currency
     }
 
-    fn times(&self, multiplier: i32) -> impl Money {
+    fn times(&self, multiplier: i32) -> impl AnyMoney {
         Dollar::new(self.amount * multiplier, self.currency)
     }
 }
 
-impl Money for Franc {
+impl AnyMoney for Franc {
     fn amount(&self) -> i32 {
         self.amount
     }
@@ -42,7 +42,7 @@ impl Money for Franc {
         self.currency
     }
 
-    fn times(&self, multiplier: i32) -> impl Money {
+    fn times(&self, multiplier: i32) -> impl AnyMoney {
         Money::new(self.amount * multiplier, self.currency)
     }
 }
@@ -69,12 +69,37 @@ impl Franc {
     }
 }
 
-pub fn dollar(amount: i32) -> impl Money {
+pub fn dollar(amount: i32) -> impl AnyMoney {
     Dollar::new(amount, "USD")
 }
 
-pub fn franc(amount: i32) -> impl Money {
+pub fn franc(amount: i32) -> impl AnyMoney {
     Franc::new(amount, "CHF")
+}
+
+pub struct Money {
+    amount: i32,
+    currency: &'static str,
+}
+
+impl Money {
+    pub fn new(amount: i32, currency: &'static str) -> Self {
+        Self { amount, currency }
+    }
+}
+
+impl AnyMoney for Money {
+    fn amount(&self) -> i32 {
+        self.amount
+    }
+
+    fn currency(&self) -> &str {
+        self.currency
+    }
+
+    fn times(&self, multiplier: i32) -> impl AnyMoney {
+        Money::new(self.amount * multiplier, self.currency)
+    }
 }
 
 #[cfg(test)]
