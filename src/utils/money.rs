@@ -54,20 +54,20 @@ impl fmt::Display for Money {
 // Bank
 
 pub trait Expression {
-    fn reduce(&self, bank: &Bank, to: &'static str) -> Money;
+    fn reduce(&self, bank: &Bank, to: &'static str) -> Option<Money>;
 }
 
 impl Expression for Money {
-    fn reduce(&self, bank: &Bank, to: &'static str) -> Money {
-        let rate = bank.rate(self.currency, to);
-        Money::new(self.amount / rate, to)
+    fn reduce(&self, bank: &Bank, to: &'static str) -> Option<Money> {
+        let rate = bank.rate(self.currency, to)?;
+        Some(Money::new(self.amount / rate, to))
     }
 }
 
 impl Expression for Sum {
-    fn reduce(&self, _bank: &Bank, to: &'static str) -> Money {
+    fn reduce(&self, _bank: &Bank, to: &'static str) -> Option<Money> {
         let amount = self.augend.amount + self.addend.amount;
-        Money::new(amount, to)
+        Some(Money::new(amount, to))
     }
 }
 
@@ -81,7 +81,7 @@ impl Bank {
         Self::default()
     }
 
-    pub fn reduce(&self, source: &dyn Expression, to: &'static str) -> Money {
+    pub fn reduce(&self, source: &dyn Expression, to: &'static str) -> Option<Money> {
         source.reduce(self, to)
     }
 
@@ -89,11 +89,11 @@ impl Bank {
         self.rates.insert(Pair::new(from, to), rate);
     }
 
-    pub fn rate(&self, from: &'static str, to: &'static str) -> i32 {
+    pub fn rate(&self, from: &'static str, to: &'static str) -> Option<i32> {
         if from == to {
-            return 1;
+            return Some(1);
         }
-        self.rates[&Pair::new(from, to)]
+        self.rates.get(&Pair::new(from, to)).copied()
     }
 }
 
@@ -155,7 +155,7 @@ mod tests {
 
         let bank = Bank::new();
         let reduced = bank.reduce(&sum, "USD");
-        assert_eq!(dollar(10), reduced);
+        assert_eq!(Some(dollar(10)), reduced);
     }
 
     #[test]
@@ -173,14 +173,14 @@ mod tests {
 
         let bank = Bank::new();
         let reduced = bank.reduce(&sum, "USD");
-        assert_eq!(dollar(7), reduced);
+        assert_eq!(Some(dollar(7)), reduced);
     }
 
     #[test]
     fn test_reduce_money() {
         let bank = Bank::new();
         let reduced = bank.reduce(&dollar(1), "USD");
-        assert_eq!(dollar(1), reduced);
+        assert_eq!(Some(dollar(1)), reduced);
     }
 
     #[test]
@@ -189,11 +189,18 @@ mod tests {
         bank.add_rate("CHF", "USD", 2);
 
         let reduced = bank.reduce(&franc(2), "USD");
-        assert_eq!(dollar(1), reduced);
+        assert_eq!(Some(dollar(1)), reduced);
     }
 
     #[test]
     fn test_identity_rate() {
-        assert_eq!(1, Bank::new().rate("USD", "USD"));
+        assert_eq!(Some(1), Bank::new().rate("USD", "USD"));
+    }
+
+    #[test]
+    fn test_missing_rate() {
+        let bank = Bank::new();
+        assert_eq!(None, bank.rate("CHF", "USD"));
+        assert_eq!(None, bank.reduce(&franc(2), "USD"));
     }
 }
