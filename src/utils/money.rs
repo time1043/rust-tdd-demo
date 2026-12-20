@@ -38,7 +38,7 @@ impl Money {
         Self::new(self.amount * multiplier, self.currency)
     }
 
-    pub fn plus(&self, addend: &Self) -> Self {
+    pub fn plus(&self, addend: &Self) -> impl Expression {
         Self::new(self.amount + addend.amount, self.currency)
     }
 }
@@ -48,6 +48,13 @@ impl fmt::Display for Money {
         write!(f, "{} {}", self.amount, self.currency)
     }
 }
+
+// Expression
+// Bank
+
+pub trait Expression {}
+
+impl Expression for Money {}
 
 #[cfg(test)]
 mod tests {
