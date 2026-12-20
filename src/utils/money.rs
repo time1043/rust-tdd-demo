@@ -15,6 +15,7 @@ pub fn franc(amount: i32) -> Money {
     Money::new(amount, "CHF")
 }
 
+#[derive(Debug, PartialEq, Eq)]
 pub struct Money {
     amount: i32,
     currency: &'static str,
@@ -35,6 +36,10 @@ impl Money {
 
     pub fn times(&self, multiplier: i32) -> Self {
         Self::new(self.amount * multiplier, self.currency)
+    }
+
+    pub fn plus(&self, addend: &Self) -> Self {
+        Self::new(self.amount + addend.amount, self.currency)
     }
 }
 
