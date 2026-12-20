@@ -1,74 +1,19 @@
 #![allow(dead_code)]
 
-use std::fmt;
-
 // Dollar
 // ::new()
 // .times()
 // .amount
 
-pub fn dollar(amount: i32) -> Money {
-    Money::new(amount, "USD")
-}
-
-pub fn franc(amount: i32) -> Money {
-    Money::new(amount, "CHF")
-}
-
-pub struct Money {
-    amount: i32,
-    currency: &'static str,
-}
-
-impl Money {
-    pub fn new(amount: i32, currency: &'static str) -> Self {
-        Self { amount, currency }
-    }
-
-    pub fn currency(&self) -> &'static str {
-        self.currency
-    }
-
-    pub fn equals(&self, other: &Self) -> bool {
-        self.amount == other.amount && self.currency == other.currency
-    }
-
-    pub fn times(&self, multiplier: i32) -> Self {
-        Self::new(self.amount * multiplier, self.currency)
-    }
-}
-
-impl fmt::Display for Money {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} {}", self.amount, self.currency)
-    }
-}
+mod base;
+mod dollar;
+mod franc;
 
 #[cfg(test)]
-mod tests {
-    use super::*;
+mod tests;
 
-    #[test]
-    fn test_multiplication() {
-        let five = dollar(5);
-
-        assert!(dollar(10).equals(&five.times(2)),);
-
-        assert!(dollar(15).equals(&five.times(3)));
-    }
-
-    #[test]
-    fn test_equality() {
-        assert!(dollar(5).equals(&dollar(5)));
-        assert!(!dollar(5).equals(&dollar(6)));
-
-        assert!(!dollar(5).equals(&franc(5)));
-        assert!(!franc(5).equals(&dollar(5)));
-    }
-
-    #[test]
-    fn test_currency() {
-        assert_eq!("USD", dollar(1).currency());
-        assert_eq!("CHF", franc(1).currency());
-    }
-}
+pub use base::Money;
+#[allow(unused_imports)]
+pub use dollar::dollar;
+#[allow(unused_imports)]
+pub use franc::franc;
