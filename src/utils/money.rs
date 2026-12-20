@@ -34,10 +34,6 @@ impl Money {
     pub fn equals(&self, other: &Self) -> bool {
         self.amount == other.amount && self.currency == other.currency
     }
-
-    pub fn times(&self, multiplier: i32) -> Self {
-        Self::new(self.amount * multiplier, self.currency)
-    }
 }
 
 impl fmt::Display for Money {
@@ -54,6 +50,13 @@ pub trait Expression {
 
     fn plus<E: Expression>(self, addend: E) -> Sum<Self, E>
     where
+        Self: Sized,
+    {
+        Sum::new(self, addend)
+    }
+
+    fn times(&self, multiplier: i32) -> Self
+    where
         Self: Sized;
 }
 
@@ -63,8 +66,8 @@ impl Expression for Money {
         Money::new(self.amount / rate, to)
     }
 
-    fn plus<E: Expression>(self, addend: E) -> Sum<Self, E> {
-        Sum::new(self, addend)
+    fn times(&self, multiplier: i32) -> Self {
+        Self::new(self.amount * multiplier, self.currency)
     }
 }
 
@@ -75,8 +78,8 @@ impl<A: Expression, B: Expression> Expression for Sum<A, B> {
         Money::new(augend.amount + addend.amount, to)
     }
 
-    fn plus<E: Expression>(self, _addend: E) -> Sum<Self, E> {
-        todo!()
+    fn times(&self, multiplier: i32) -> Sum<A, B> {
+        Self::new(self.augend.times(multiplier), self.addend.times(multiplier))
     }
 }
 
@@ -216,5 +219,31 @@ mod tests {
 
         let reduced = bank.reduce(&five_bucks.plus(ten_francs), "USD");
         assert_eq!(dollar(10), reduced);
+    }
+
+    #[test]
+    fn test_sum_plus_money() {
+        let five_bucks = dollar(5);
+        let ten_francs = franc(10);
+
+        let mut bank = Bank::new();
+        bank.add_rate("CHF", "USD", 2);
+
+        let sum = Sum::new(five_bucks, ten_francs).plus(five_bucks);
+        let reduced = bank.reduce(&sum, "USD");
+        assert_eq!(dollar(15), reduced);
+    }
+
+    #[test]
+    fn test_sum_times() {
+        let five_bucks = dollar(5);
+        let ten_francs = franc(10);
+
+        let mut bank = Bank::new();
+        bank.add_rate("CHF", "USD", 2);
+
+        let sum = Sum::new(five_bucks, ten_francs).times(2);
+        let reduced = bank.reduce(&sum, "USD");
+        assert_eq!(dollar(20), reduced);
     }
 }
