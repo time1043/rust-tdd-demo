@@ -64,7 +64,7 @@ impl Franc {
 }
 
 pub fn dollar(amount: i32) -> impl AnyMoney {
-    Dollar::new(amount, "USD")
+    Money::new(amount, "USD")
 }
 
 pub fn franc(amount: i32) -> impl AnyMoney {
