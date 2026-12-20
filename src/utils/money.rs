@@ -143,4 +143,11 @@ mod tests {
         let reduced = bank.reduce(&sum, "USD");
         assert_eq!(dollar(7), reduced);
     }
+
+    #[test]
+    fn test_reduce_money() {
+        let bank = Bank::new();
+        let reduced = bank.reduce(&dollar(1), "USD");
+        assert_eq!(dollar(1), reduced);
+    }
 }
