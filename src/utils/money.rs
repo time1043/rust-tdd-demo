@@ -67,6 +67,11 @@ impl Bank {
     }
 
     pub fn reduce(&self, source: &dyn Expression, to: &'static str) -> Money {
+        // if source is Money
+        if let Some(money) = (source as &dyn Any).downcast_ref::<Money>() {
+            return *money;
+        }
+        // if source is Sum Expression
         let sum = (source as &dyn Any).downcast_ref::<Sum>().unwrap();
         sum.reduce(to)
     }
