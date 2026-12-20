@@ -199,13 +199,13 @@ mod tests {
 
     #[test]
     fn test_mixed_addition() {
-        let five_bucks: &dyn Expression = &dollar(5);
-        let ten_francs: &dyn Expression = &franc(10);
+        let five_bucks = dollar(5);
+        let ten_francs = franc(10);
 
         let mut bank = Bank::new();
         bank.add_rate("CHF", "USD", 2);
 
-        let reduced = bank.reduce(&five_bucks.plus(ten_francs), "USD");
+        let reduced = bank.reduce(&five_bucks.plus(&ten_francs), "USD");
         assert_eq!(dollar(10), reduced);
     }
 }
