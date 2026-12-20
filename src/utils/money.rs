@@ -55,6 +55,10 @@ pub trait Expression {
     fn plus<E: Expression>(self, addend: E) -> Sum<Self, E>
     where
         Self: Sized;
+
+    fn times(&self, multiplier: i32) -> Self
+    where
+        Self: Sized;
 }
 
 impl Expression for Money {
@@ -65,6 +69,10 @@ impl Expression for Money {
 
     fn plus<E: Expression>(self, addend: E) -> Sum<Self, E> {
         Sum::new(self, addend)
+    }
+
+    fn times(&self, _multiplier: i32) -> Self {
+        todo!()
     }
 }
 
@@ -77,6 +85,10 @@ impl<A: Expression, B: Expression> Expression for Sum<A, B> {
 
     fn plus<E: Expression>(self, addend: E) -> Sum<Self, E> {
         Sum::new(self, addend)
+    }
+
+    fn times(&self, _multiplier: i32) -> Self {
+        todo!()
     }
 }
 
@@ -114,6 +126,10 @@ pub struct Sum<A: Expression, B: Expression> {
 impl<A: Expression, B: Expression> Sum<A, B> {
     pub fn new(augend: A, addend: B) -> Self {
         Self { augend, addend }
+    }
+
+    pub fn times(&self, multiplier: i32) -> Sum<A, B> {
+        Self::new(self.augend.times(multiplier), self.addend.times(multiplier))
     }
 }
 
