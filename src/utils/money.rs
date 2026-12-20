@@ -56,6 +56,19 @@ pub trait Expression {}
 
 impl Expression for Money {}
 
+#[derive(Default)]
+pub struct Bank;
+
+impl Bank {
+    pub fn new() -> Self {
+        Self
+    }
+
+    pub fn reduce(&self, _source: &dyn Expression, _to: &str) -> Money {
+        todo!()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
