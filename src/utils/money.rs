@@ -1,19 +1,19 @@
 #![allow(dead_code)]
 
-use std::{any::TypeId, fmt};
+use std::fmt;
 
 // Dollar
 // ::new()
 // .times()
 // .amount
 
-pub trait AnyMoney: fmt::Display + 'static {
+pub trait AnyMoney: fmt::Display {
     fn amount(&self) -> i32;
 
     fn currency(&self) -> &str;
 
     fn equals<T: AnyMoney>(&self, other: &T) -> bool {
-        self.amount() == other.amount() && TypeId::of::<Self>() == TypeId::of::<T>()
+        self.amount() == other.amount() && self.currency() == other.currency()
     }
 
     fn times(&self, multiplier: i32) -> impl AnyMoney;
