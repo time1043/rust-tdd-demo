@@ -155,4 +155,13 @@ mod tests {
         let reduced = bank.reduce(&dollar(1), "USD");
         assert_eq!(dollar(1), reduced);
     }
+
+    #[test]
+    fn test_reduce_money_different_currency() {
+        let mut bank = Bank::new();
+        bank.add_rate("CHF", "USD", 2);
+
+        let reduced = bank.reduce(&franc(2), "USD");
+        assert_eq!(dollar(1), reduced);
+    }
 }
