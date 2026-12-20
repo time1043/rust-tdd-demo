@@ -53,11 +53,11 @@ impl fmt::Display for Money {
 // Bank
 
 pub trait Expression {
-    fn reduce(&self, to: &'static str) -> Money;
+    fn reduce(&self, bank: &Bank, to: &'static str) -> Money;
 }
 
 impl Expression for Money {
-    fn reduce(&self, to: &'static str) -> Money {
+    fn reduce(&self, _bank: &Bank, to: &'static str) -> Money {
         let rate = if self.currency == "CHF" && to == "USD" {
             2
         } else {
@@ -68,7 +68,7 @@ impl Expression for Money {
 }
 
 impl Expression for Sum {
-    fn reduce(&self, to: &'static str) -> Money {
+    fn reduce(&self, _bank: &Bank, to: &'static str) -> Money {
         let amount = self.augend.amount + self.addend.amount;
         Money::new(amount, to)
     }
@@ -83,7 +83,7 @@ impl Bank {
     }
 
     pub fn reduce(&self, source: &dyn Expression, to: &'static str) -> Money {
-        source.reduce(to)
+        source.reduce(self, to)
     }
 
     pub fn add_rate(&mut self, _from: &'static str, _to: &'static str, _rate: i32) {}
