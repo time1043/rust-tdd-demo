@@ -39,8 +39,8 @@ impl Money {
         Self::new(self.amount * multiplier, self.currency)
     }
 
-    pub fn plus(&self, addend: &Self) -> Sum<Money, Money> {
-        Sum::new(*self, *addend)
+    pub fn plus<E: Expression>(&self, addend: E) -> Sum<Money, E> {
+        Sum::new(*self, addend)
     }
 }
 
@@ -152,7 +152,7 @@ mod tests {
     #[test]
     fn test_simple_addition() {
         let five = dollar(5);
-        let sum = five.plus(&five);
+        let sum = five.plus(five);
 
         let bank = Bank::new();
         let reduced = bank.reduce(&sum, "USD");
@@ -162,7 +162,7 @@ mod tests {
     #[test]
     fn test_plus_returns_sum() {
         let five = dollar(5);
-        let sum = five.plus(&five);
+        let sum = five.plus(five);
 
         assert_eq!(five, sum.augend);
         assert_eq!(five, sum.addend);
@@ -206,7 +206,7 @@ mod tests {
         let mut bank = Bank::new();
         bank.add_rate("CHF", "USD", 2);
 
-        let reduced = bank.reduce(&five_bucks.plus(&ten_francs), "USD");
+        let reduced = bank.reduce(&five_bucks.plus(ten_francs), "USD");
         assert_eq!(dollar(10), reduced);
     }
 }
