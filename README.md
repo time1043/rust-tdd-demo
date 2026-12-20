@@ -5,7 +5,7 @@
 - [ ] Make "amount" private
 - [x] Dollar side effects?
 - [ ] Money rounding?
-- [ ] equals()
+- [x] equals()
 - [ ] hashCode()
 - [ ] Equal null
 - [ ] Equal object
