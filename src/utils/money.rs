@@ -100,6 +100,18 @@ impl Sum {
     }
 }
 
+#[derive(PartialEq, Eq, Hash)]
+struct Pair {
+    from: &'static str,
+    to: &'static str,
+}
+
+impl Pair {
+    fn new(from: &'static str, to: &'static str) -> Self {
+        Self { from, to }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -170,10 +182,5 @@ mod tests {
 
         let reduced = bank.reduce(&franc(2), "USD");
         assert_eq!(dollar(1), reduced);
-    }
-
-    #[test]
-    fn test_array_equals() {
-        assert_eq!(["abc"], ["abc"])
     }
 }
