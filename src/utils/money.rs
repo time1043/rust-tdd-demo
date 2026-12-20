@@ -38,10 +38,6 @@ impl Money {
     pub fn times(&self, multiplier: i32) -> Self {
         Self::new(self.amount * multiplier, self.currency)
     }
-
-    pub fn plus<E: Expression>(&self, addend: E) -> Sum<Money, E> {
-        Sum::new(*self, addend)
-    }
 }
 
 impl fmt::Display for Money {
@@ -55,12 +51,20 @@ impl fmt::Display for Money {
 
 pub trait Expression {
     fn reduce(&self, bank: &Bank, to: &'static str) -> Money;
+
+    fn plus<E: Expression>(self, addend: E) -> Sum<Self, E>
+    where
+        Self: Sized;
 }
 
 impl Expression for Money {
     fn reduce(&self, bank: &Bank, to: &'static str) -> Money {
         let rate = bank.rate(self.currency, to);
         Money::new(self.amount / rate, to)
+    }
+
+    fn plus<E: Expression>(self, addend: E) -> Sum<Self, E> {
+        Sum::new(self, addend)
     }
 }
 
@@ -69,6 +73,10 @@ impl<A: Expression, B: Expression> Expression for Sum<A, B> {
         let augend = self.augend.reduce(bank, to);
         let addend = self.addend.reduce(bank, to);
         Money::new(augend.amount + addend.amount, to)
+    }
+
+    fn plus<E: Expression>(self, _addend: E) -> Sum<Self, E> {
+        todo!()
     }
 }
 
