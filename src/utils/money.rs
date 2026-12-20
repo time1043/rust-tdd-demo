@@ -164,4 +164,9 @@ mod tests {
         assert_eq!("USD", dollar(1).currency());
         assert_eq!("CHF", franc(1).currency());
     }
+
+    #[test]
+    fn test_different_class_equality() {
+        assert!(Money::new(10, "CHF").equals(&Franc::new(10, "CHF")));
+    }
 }
