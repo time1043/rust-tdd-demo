@@ -65,9 +65,10 @@ impl Expression for Money {
 }
 
 impl Expression for Sum {
-    fn reduce(&self, _bank: &Bank, to: &'static str) -> Money {
-        let amount = self.augend.amount + self.addend.amount;
-        Money::new(amount, to)
+    fn reduce(&self, bank: &Bank, to: &'static str) -> Money {
+        let augend = self.augend.reduce(bank, to);
+        let addend = self.addend.reduce(bank, to);
+        Money::new(augend.amount + addend.amount, to)
     }
 }
 
