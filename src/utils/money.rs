@@ -106,4 +106,13 @@ mod tests {
         let reduced = bank.reduce(&sum, "USD");
         assert_eq!(dollar(10), reduced);
     }
+
+    #[test]
+    fn test_plus_returns_sum() {
+        let five = dollar(5);
+        let sum = five.plus(&five);
+
+        assert_eq!(five, sum.augend);
+        assert_eq!(five, sum.addend);
+    }
 }
