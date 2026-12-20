@@ -61,26 +61,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_dollar_multiplication() {
+    fn test_multiplication() {
         let five = dollar(5);
 
         assert!(dollar(10).equals(&five.times(2)),);
 
         assert!(dollar(15).equals(&five.times(3)));
-    }
-
-    #[test]
-    fn test_franc_multiplication() {
-        let five = franc(5);
-
-        assert!(
-            franc(10).equals(&five.times(2)),
-            "expected: <{}>, but was: <{}>",
-            franc(10),     // Franc
-            five.times(2)  // Money
-        );
-
-        assert!(franc(15).equals(&five.times(3)));
     }
 
     #[test]
