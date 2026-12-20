@@ -11,10 +11,13 @@ pub struct Dollar {
 
 impl Dollar {
     pub fn new(amount: i32) -> Self {
-        Self { amount: 10 }
+        Self { amount }
     }
 
-    pub fn times(&mut self, _multiplier: i32) {}
+    pub fn times(&mut self, multiplier: i32) {
+        // self.amount = 5 * 2;
+        self.amount *= multiplier;
+    }
 }
 
 #[cfg(test)]
