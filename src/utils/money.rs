@@ -39,7 +39,7 @@ impl Money {
         Self::new(self.amount * multiplier, self.currency)
     }
 
-    pub fn plus(&self, addend: &Self) -> Sum {
+    pub fn plus(&self, addend: &Self) -> Sum<Money, Money> {
         Sum::new(*self, *addend)
     }
 }
@@ -64,7 +64,7 @@ impl Expression for Money {
     }
 }
 
-impl Expression for Sum {
+impl<A: Expression, B: Expression> Expression for Sum<A, B> {
     fn reduce(&self, bank: &Bank, to: &'static str) -> Money {
         let augend = self.augend.reduce(bank, to);
         let addend = self.addend.reduce(bank, to);
@@ -98,13 +98,13 @@ impl Bank {
     }
 }
 
-pub struct Sum {
-    pub augend: Money,
-    pub addend: Money,
+pub struct Sum<A: Expression, B: Expression> {
+    pub augend: A,
+    pub addend: B,
 }
 
-impl Sum {
-    pub fn new(augend: Money, addend: Money) -> Self {
+impl<A: Expression, B: Expression> Sum<A, B> {
+    pub fn new(augend: A, addend: B) -> Self {
         Self { augend, addend }
     }
 }
