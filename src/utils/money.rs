@@ -75,8 +75,8 @@ impl<A: Expression, B: Expression> Expression for Sum<A, B> {
         Money::new(augend.amount + addend.amount, to)
     }
 
-    fn plus<E: Expression>(self, _addend: E) -> Sum<Self, E> {
-        todo!()
+    fn plus<E: Expression>(self, addend: E) -> Sum<Self, E> {
+        Sum::new(self, addend)
     }
 }
 
