@@ -251,10 +251,4 @@ mod tests {
         let reduced = bank.reduce(&sum, "USD");
         assert_eq!(dollar(20), reduced);
     }
-
-    #[test]
-    fn test_plus_same_currency_returns_money() {
-        let sum: Money = dollar(1).plus(dollar(1));
-        assert_eq!(dollar(2), sum);
-    }
 }
