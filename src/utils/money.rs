@@ -171,4 +171,9 @@ mod tests {
         let reduced = bank.reduce(&franc(2), "USD");
         assert_eq!(dollar(1), reduced);
     }
+
+    #[test]
+    fn test_array_equals() {
+        assert_eq!(["abc"], ["abc"])
+    }
 }
