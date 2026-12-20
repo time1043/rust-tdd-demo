@@ -196,4 +196,16 @@ mod tests {
     fn test_identity_rate() {
         assert_eq!(1, Bank::new().rate("USD", "USD"));
     }
+
+    #[test]
+    fn test_mixed_addition() {
+        let five_bucks: &dyn Expression = &dollar(5);
+        let ten_francs: &dyn Expression = &franc(10);
+
+        let mut bank = Bank::new();
+        bank.add_rate("CHF", "USD", 2);
+
+        let reduced = bank.reduce(&five_bucks.plus(ten_francs), "USD");
+        assert_eq!(dollar(10), reduced);
+    }
 }
