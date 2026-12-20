@@ -1,6 +1,6 @@
 #![allow(dead_code)]
 
-use std::fmt;
+use std::{any::Any, fmt};
 
 // Dollar
 // ::new()
@@ -52,7 +52,7 @@ impl fmt::Display for Money {
 // Expression
 // Bank
 
-pub trait Expression {}
+pub trait Expression: Any {}
 
 impl Expression for Money {}
 
@@ -66,8 +66,10 @@ impl Bank {
         Self
     }
 
-    pub fn reduce(&self, _source: &dyn Expression, _to: &str) -> Money {
-        dollar(10)
+    pub fn reduce(&self, source: &dyn Expression, to: &'static str) -> Money {
+        let sum = (source as &dyn Any).downcast_ref::<Sum>().unwrap();
+        let amount = sum.augend.amount + sum.addend.amount;
+        Money::new(amount, to)
     }
 }
 
