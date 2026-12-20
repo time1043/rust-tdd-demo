@@ -43,7 +43,7 @@ impl AnyMoney for Franc {
     }
 
     fn times(&self, multiplier: i32) -> impl AnyMoney {
-        Money::new(self.amount * multiplier, self.currency)
+        Franc::new(self.amount * multiplier, self.currency)
     }
 }
 
@@ -141,7 +141,7 @@ mod tests {
             franc(10).equals(&five.times(2)),
             "expected: <{}>, but was: <{}>",
             franc(10),     // Franc
-            five.times(2)  // Money
+            five.times(2)  // Franc
         );
 
         assert!(franc(15).equals(&five.times(3)));
