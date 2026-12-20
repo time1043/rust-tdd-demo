@@ -8,7 +8,7 @@
 pub trait Money {
     fn amount(&self) -> i32;
 
-    fn equals(&self, other: &Self) -> bool {
+    fn equals<T: Money>(&self, other: &T) -> bool {
         self.amount() == other.amount()
     }
 }
