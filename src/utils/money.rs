@@ -50,7 +50,10 @@ pub trait Expression {
 
     fn plus<E: Expression>(self, addend: E) -> Sum<Self, E>
     where
-        Self: Sized;
+        Self: Sized,
+    {
+        Sum::new(self, addend)
+    }
 
     fn times(&self, multiplier: i32) -> Self
     where
@@ -63,10 +66,6 @@ impl Expression for Money {
         Money::new(self.amount / rate, to)
     }
 
-    fn plus<E: Expression>(self, addend: E) -> Sum<Self, E> {
-        Sum::new(self, addend)
-    }
-
     fn times(&self, multiplier: i32) -> Self {
         Self::new(self.amount * multiplier, self.currency)
     }
@@ -77,10 +76,6 @@ impl<A: Expression, B: Expression> Expression for Sum<A, B> {
         let augend = self.augend.reduce(bank, to);
         let addend = self.addend.reduce(bank, to);
         Money::new(augend.amount + addend.amount, to)
-    }
-
-    fn plus<E: Expression>(self, addend: E) -> Sum<Self, E> {
-        Sum::new(self, addend)
     }
 
     fn times(&self, multiplier: i32) -> Sum<A, B> {
