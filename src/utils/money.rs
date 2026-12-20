@@ -7,25 +7,11 @@ use std::fmt;
 // .times()
 // .amount
 
-pub trait AnyMoney: fmt::Display {
-    fn amount(&self) -> i32;
-
-    fn currency(&self) -> &'static str;
-
-    fn equals<T: AnyMoney>(&self, other: &T) -> bool {
-        self.amount() == other.amount() && self.currency() == other.currency()
-    }
-
-    fn times(&self, multiplier: i32) -> impl AnyMoney {
-        Money::new(self.amount() * multiplier, self.currency())
-    }
-}
-
-pub fn dollar(amount: i32) -> impl AnyMoney {
+pub fn dollar(amount: i32) -> Money {
     Money::new(amount, "USD")
 }
 
-pub fn franc(amount: i32) -> impl AnyMoney {
+pub fn franc(amount: i32) -> Money {
     Money::new(amount, "CHF")
 }
 
@@ -38,15 +24,17 @@ impl Money {
     pub fn new(amount: i32, currency: &'static str) -> Self {
         Self { amount, currency }
     }
-}
 
-impl AnyMoney for Money {
-    fn amount(&self) -> i32 {
-        self.amount
+    pub fn currency(&self) -> &'static str {
+        self.currency
     }
 
-    fn currency(&self) -> &'static str {
-        self.currency
+    pub fn equals(&self, other: &Self) -> bool {
+        self.amount == other.amount && self.currency == other.currency
+    }
+
+    pub fn times(&self, multiplier: i32) -> Self {
+        Self::new(self.amount * multiplier, self.currency)
     }
 }
 
