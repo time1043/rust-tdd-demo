@@ -230,4 +230,17 @@ mod tests {
         let reduced = bank.reduce(&sum, "USD");
         assert_eq!(dollar(15), reduced);
     }
+
+    #[test]
+    fn test_sum_times() {
+        let five_bucks = dollar(5);
+        let ten_francs = franc(10);
+
+        let mut bank = Bank::new();
+        bank.add_rate("CHF", "USD", 2);
+
+        let sum = Sum::new(five_bucks, ten_francs).times(2);
+        let reduced = bank.reduce(&sum, "USD");
+        assert_eq!(dollar(20), reduced);
+    }
 }
