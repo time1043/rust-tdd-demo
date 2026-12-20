@@ -68,8 +68,7 @@ impl Bank {
 
     pub fn reduce(&self, source: &dyn Expression, to: &'static str) -> Money {
         let sum = (source as &dyn Any).downcast_ref::<Sum>().unwrap();
-        let amount = sum.augend.amount + sum.addend.amount;
-        Money::new(amount, to)
+        sum.reduce(to)
     }
 }
 
@@ -81,6 +80,11 @@ pub struct Sum {
 impl Sum {
     pub fn new(augend: Money, addend: Money) -> Self {
         Self { augend, addend }
+    }
+
+    pub fn reduce(&self, to: &'static str) -> Money {
+        let amount = self.augend.amount + self.addend.amount;
+        Money::new(amount, to)
     }
 }
 
