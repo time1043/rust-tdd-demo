@@ -15,7 +15,7 @@ pub fn franc(amount: i32) -> Money {
     Money::new(amount, "CHF")
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Money {
     amount: i32,
     currency: &'static str,
@@ -38,8 +38,8 @@ impl Money {
         Self::new(self.amount * multiplier, self.currency)
     }
 
-    pub fn plus(&self, addend: &Self) -> impl Expression {
-        Self::new(self.amount + addend.amount, self.currency)
+    pub fn plus(&self, addend: &Self) -> Sum {
+        Sum::new(*self, *addend)
     }
 }
 
@@ -52,9 +52,22 @@ impl fmt::Display for Money {
 // Expression
 // Bank
 
-pub trait Expression {}
+pub trait Expression {
+    fn reduce(&self, to: &'static str) -> Money;
+}
 
-impl Expression for Money {}
+impl Expression for Money {
+    fn reduce(&self, _to: &'static str) -> Money {
+        *self
+    }
+}
+
+impl Expression for Sum {
+    fn reduce(&self, to: &'static str) -> Money {
+        let amount = self.augend.amount + self.addend.amount;
+        Money::new(amount, to)
+    }
+}
 
 #[derive(Default)]
 pub struct Bank;
@@ -64,8 +77,19 @@ impl Bank {
         Self
     }
 
-    pub fn reduce(&self, _source: &dyn Expression, _to: &str) -> Money {
-        dollar(10)
+    pub fn reduce(&self, source: &dyn Expression, to: &'static str) -> Money {
+        source.reduce(to)
+    }
+}
+
+pub struct Sum {
+    pub augend: Money,
+    pub addend: Money,
+}
+
+impl Sum {
+    pub fn new(augend: Money, addend: Money) -> Self {
+        Self { augend, addend }
     }
 }
 
@@ -105,5 +129,30 @@ mod tests {
         let bank = Bank::new();
         let reduced = bank.reduce(&sum, "USD");
         assert_eq!(dollar(10), reduced);
+    }
+
+    #[test]
+    fn test_plus_returns_sum() {
+        let five = dollar(5);
+        let sum = five.plus(&five);
+
+        assert_eq!(five, sum.augend);
+        assert_eq!(five, sum.addend);
+    }
+
+    #[test]
+    fn test_reduce_sum() {
+        let sum = Sum::new(dollar(3), dollar(4));
+
+        let bank = Bank::new();
+        let reduced = bank.reduce(&sum, "USD");
+        assert_eq!(dollar(7), reduced);
+    }
+
+    #[test]
+    fn test_reduce_money() {
+        let bank = Bank::new();
+        let reduced = bank.reduce(&dollar(1), "USD");
+        assert_eq!(dollar(1), reduced);
     }
 }
