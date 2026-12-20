@@ -21,16 +21,6 @@ pub trait AnyMoney: fmt::Display {
     }
 }
 
-impl AnyMoney for Dollar {
-    fn amount(&self) -> i32 {
-        self.amount
-    }
-
-    fn currency(&self) -> &'static str {
-        self.currency
-    }
-}
-
 impl AnyMoney for Franc {
     fn amount(&self) -> i32 {
         self.amount
@@ -38,17 +28,6 @@ impl AnyMoney for Franc {
 
     fn currency(&self) -> &'static str {
         self.currency
-    }
-}
-
-pub struct Dollar {
-    amount: i32,
-    currency: &'static str,
-}
-
-impl Dollar {
-    pub fn new(amount: i32, currency: &'static str) -> Self {
-        Self { amount, currency }
     }
 }
 
@@ -69,12 +48,6 @@ pub fn dollar(amount: i32) -> impl AnyMoney {
 
 pub fn franc(amount: i32) -> impl AnyMoney {
     Franc::new(amount, "CHF")
-}
-
-impl fmt::Display for Dollar {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} {}", self.amount, self.currency)
-    }
 }
 
 impl fmt::Display for Franc {
