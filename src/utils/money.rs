@@ -79,7 +79,11 @@ mod tests {
 
     #[test]
     fn test_simple_addition() {
-        let sum = dollar(5).plus(&dollar(5));
-        assert_eq!(dollar(10), sum);
+        let five = dollar(5);
+        let sum = five.plus(&five);
+
+        let bank = Bank::new();
+        let reduced = bank.reduce(&sum, "USD");
+        assert_eq!(dollar(10), reduced);
     }
 }
