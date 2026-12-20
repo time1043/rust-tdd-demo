@@ -10,6 +10,8 @@ use std::any::TypeId;
 pub trait Money: 'static {
     fn amount(&self) -> i32;
 
+    fn currency(&self) -> &str;
+
     fn equals<T: Money>(&self, other: &T) -> bool {
         self.amount() == other.amount() && TypeId::of::<Self>() == TypeId::of::<T>()
     }
@@ -22,6 +24,10 @@ impl Money for Dollar {
         self.amount
     }
 
+    fn currency(&self) -> &str {
+        self.currency
+    }
+
     fn times(&self, multiplier: i32) -> impl Money {
         dollar(self.amount * multiplier)
     }
@@ -32,6 +38,10 @@ impl Money for Franc {
         self.amount
     }
 
+    fn currency(&self) -> &str {
+        self.currency
+    }
+
     fn times(&self, multiplier: i32) -> impl Money {
         franc(self.amount * multiplier)
     }
@@ -39,30 +49,32 @@ impl Money for Franc {
 
 pub struct Dollar {
     amount: i32,
+    currency: &'static str,
 }
 
 impl Dollar {
-    pub fn new(amount: i32) -> Self {
-        Self { amount }
+    pub fn new(amount: i32, currency: &'static str) -> Self {
+        Self { amount, currency }
     }
 }
 
 pub struct Franc {
     amount: i32,
+    currency: &'static str,
 }
 
 impl Franc {
-    pub fn new(amount: i32) -> Self {
-        Self { amount }
+    pub fn new(amount: i32, currency: &'static str) -> Self {
+        Self { amount, currency }
     }
 }
 
 pub fn dollar(amount: i32) -> impl Money {
-    Dollar::new(amount)
+    Dollar::new(amount, "USD")
 }
 
 pub fn franc(amount: i32) -> impl Money {
-    Franc::new(amount)
+    Franc::new(amount, "CHF")
 }
 
 #[cfg(test)]
@@ -97,5 +109,11 @@ mod tests {
 
         assert!(!dollar(5).equals(&franc(5)));
         assert!(!franc(5).equals(&dollar(5)));
+    }
+
+    #[test]
+    fn test_currency() {
+        assert_eq!("USD", dollar(1).currency());
+        assert_eq!("CHF", franc(1).currency());
     }
 }
