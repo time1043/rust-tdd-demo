@@ -1,158 +1,23 @@
 #![allow(dead_code)]
 
-use std::fmt;
-
 // Dollar
 // ::new()
 // .times()
 // .amount
 
-pub fn dollar(amount: i32) -> Money {
-    Money::new(amount, "USD")
-}
-
-pub fn franc(amount: i32) -> Money {
-    Money::new(amount, "CHF")
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Money {
-    amount: i32,
-    currency: &'static str,
-}
-
-impl Money {
-    pub fn new(amount: i32, currency: &'static str) -> Self {
-        Self { amount, currency }
-    }
-
-    pub fn currency(&self) -> &'static str {
-        self.currency
-    }
-
-    pub fn equals(&self, other: &Self) -> bool {
-        self.amount == other.amount && self.currency == other.currency
-    }
-
-    pub fn times(&self, multiplier: i32) -> Self {
-        Self::new(self.amount * multiplier, self.currency)
-    }
-
-    pub fn plus(&self, addend: &Self) -> Sum {
-        Sum::new(*self, *addend)
-    }
-}
-
-impl fmt::Display for Money {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} {}", self.amount, self.currency)
-    }
-}
+mod base;
 
 // Expression
 // Bank
 
-pub trait Expression {
-    fn reduce(&self, to: &'static str) -> Money;
-}
-
-impl Expression for Money {
-    fn reduce(&self, _to: &'static str) -> Money {
-        *self
-    }
-}
-
-impl Expression for Sum {
-    fn reduce(&self, to: &'static str) -> Money {
-        let amount = self.augend.amount + self.addend.amount;
-        Money::new(amount, to)
-    }
-}
-
-#[derive(Default)]
-pub struct Bank;
-
-impl Bank {
-    pub fn new() -> Self {
-        Self
-    }
-
-    pub fn reduce(&self, source: &dyn Expression, to: &'static str) -> Money {
-        source.reduce(to)
-    }
-}
-
-pub struct Sum {
-    pub augend: Money,
-    pub addend: Money,
-}
-
-impl Sum {
-    pub fn new(augend: Money, addend: Money) -> Self {
-        Self { augend, addend }
-    }
-}
+mod expression;
 
 #[cfg(test)]
-mod tests {
-    use super::*;
+mod base_tests;
+#[cfg(test)]
+mod expression_tests;
 
-    #[test]
-    fn test_multiplication() {
-        let five = dollar(5);
-
-        assert!(dollar(10).equals(&five.times(2)),);
-
-        assert!(dollar(15).equals(&five.times(3)));
-    }
-
-    #[test]
-    fn test_equality() {
-        assert!(dollar(5).equals(&dollar(5)));
-        assert!(!dollar(5).equals(&dollar(6)));
-
-        assert!(!dollar(5).equals(&franc(5)));
-        assert!(!franc(5).equals(&dollar(5)));
-    }
-
-    #[test]
-    fn test_currency() {
-        assert_eq!("USD", dollar(1).currency());
-        assert_eq!("CHF", franc(1).currency());
-    }
-
-    #[test]
-    fn test_simple_addition() {
-        let five = dollar(5);
-        let sum = five.plus(&five);
-
-        let bank = Bank::new();
-        let reduced = bank.reduce(&sum, "USD");
-        assert_eq!(dollar(10), reduced);
-    }
-
-    #[test]
-    fn test_plus_returns_sum() {
-        let five = dollar(5);
-        let sum = five.plus(&five);
-
-        assert_eq!(five, sum.augend);
-        assert_eq!(five, sum.addend);
-    }
-
-    #[test]
-    fn test_reduce_sum() {
-        let sum = Sum::new(dollar(3), dollar(4));
-
-        let bank = Bank::new();
-        let reduced = bank.reduce(&sum, "USD");
-        assert_eq!(dollar(7), reduced);
-    }
-
-    #[test]
-    fn test_reduce_money() {
-        let bank = Bank::new();
-        let reduced = bank.reduce(&dollar(1), "USD");
-        assert_eq!(dollar(1), reduced);
-    }
-}
+#[allow(unused_imports)]
+pub use base::{Money, dollar, franc};
+#[allow(unused_imports)]
+pub use expression::{Bank, Expression, Sum};
