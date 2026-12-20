@@ -1,49 +1,43 @@
 #![allow(dead_code)]
 
-use std::any::TypeId;
+use std::fmt;
 
 // Dollar
 // ::new()
 // .times()
 // .amount
 
-pub trait Money: 'static {
+pub trait AnyMoney: fmt::Display {
     fn amount(&self) -> i32;
 
-    fn currency(&self) -> &str;
+    fn currency(&self) -> &'static str;
 
-    fn equals<T: Money>(&self, other: &T) -> bool {
-        self.amount() == other.amount() && TypeId::of::<Self>() == TypeId::of::<T>()
+    fn equals<T: AnyMoney>(&self, other: &T) -> bool {
+        self.amount() == other.amount() && self.currency() == other.currency()
     }
 
-    fn times(&self, multiplier: i32) -> impl Money;
+    fn times(&self, multiplier: i32) -> impl AnyMoney {
+        Money::new(self.amount() * multiplier, self.currency())
+    }
 }
 
-impl Money for Dollar {
+impl AnyMoney for Dollar {
     fn amount(&self) -> i32 {
         self.amount
     }
 
-    fn currency(&self) -> &str {
+    fn currency(&self) -> &'static str {
         self.currency
-    }
-
-    fn times(&self, multiplier: i32) -> impl Money {
-        dollar(self.amount * multiplier)
     }
 }
 
-impl Money for Franc {
+impl AnyMoney for Franc {
     fn amount(&self) -> i32 {
         self.amount
     }
 
-    fn currency(&self) -> &str {
+    fn currency(&self) -> &'static str {
         self.currency
-    }
-
-    fn times(&self, multiplier: i32) -> impl Money {
-        franc(self.amount * multiplier)
     }
 }
 
@@ -69,12 +63,51 @@ impl Franc {
     }
 }
 
-pub fn dollar(amount: i32) -> impl Money {
+pub fn dollar(amount: i32) -> impl AnyMoney {
     Dollar::new(amount, "USD")
 }
 
-pub fn franc(amount: i32) -> impl Money {
+pub fn franc(amount: i32) -> impl AnyMoney {
     Franc::new(amount, "CHF")
+}
+
+impl fmt::Display for Dollar {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} {}", self.amount, self.currency)
+    }
+}
+
+impl fmt::Display for Franc {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} {}", self.amount, self.currency)
+    }
+}
+
+pub struct Money {
+    amount: i32,
+    currency: &'static str,
+}
+
+impl Money {
+    pub fn new(amount: i32, currency: &'static str) -> Self {
+        Self { amount, currency }
+    }
+}
+
+impl AnyMoney for Money {
+    fn amount(&self) -> i32 {
+        self.amount
+    }
+
+    fn currency(&self) -> &'static str {
+        self.currency
+    }
+}
+
+impl fmt::Display for Money {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} {}", self.amount, self.currency)
+    }
 }
 
 #[cfg(test)]
@@ -85,7 +118,7 @@ mod tests {
     fn test_dollar_multiplication() {
         let five = dollar(5);
 
-        assert!(dollar(10).equals(&five.times(2)));
+        assert!(dollar(10).equals(&five.times(2)),);
 
         assert!(dollar(15).equals(&five.times(3)));
     }
@@ -94,7 +127,12 @@ mod tests {
     fn test_franc_multiplication() {
         let five = franc(5);
 
-        assert!(franc(10).equals(&five.times(2)));
+        assert!(
+            franc(10).equals(&five.times(2)),
+            "expected: <{}>, but was: <{}>",
+            franc(10),     // Franc
+            five.times(2)  // Money
+        );
 
         assert!(franc(15).equals(&five.times(3)));
     }
@@ -115,5 +153,10 @@ mod tests {
     fn test_currency() {
         assert_eq!("USD", dollar(1).currency());
         assert_eq!("CHF", franc(1).currency());
+    }
+
+    #[test]
+    fn test_different_class_equality() {
+        assert!(Money::new(10, "CHF").equals(&Franc::new(10, "CHF")));
     }
 }
