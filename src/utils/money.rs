@@ -53,11 +53,8 @@ pub struct Dollar {
 }
 
 impl Dollar {
-    pub fn new(amount: i32) -> Self {
-        Self {
-            amount,
-            currency: "USD",
-        }
+    pub fn new(amount: i32, currency: &'static str) -> Self {
+        Self { amount, currency }
     }
 }
 
@@ -67,20 +64,17 @@ pub struct Franc {
 }
 
 impl Franc {
-    pub fn new(amount: i32) -> Self {
-        Self {
-            amount,
-            currency: "CHF",
-        }
+    pub fn new(amount: i32, currency: &'static str) -> Self {
+        Self { amount, currency }
     }
 }
 
 pub fn dollar(amount: i32) -> impl Money {
-    Dollar::new(amount)
+    Dollar::new(amount, "USD")
 }
 
 pub fn franc(amount: i32) -> impl Money {
-    Franc::new(amount)
+    Franc::new(amount, "CHF")
 }
 
 #[cfg(test)]
