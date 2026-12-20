@@ -188,4 +188,9 @@ mod tests {
         let reduced = bank.reduce(&franc(2), "USD");
         assert_eq!(dollar(1), reduced);
     }
+
+    #[test]
+    fn test_identity_rate() {
+        assert_eq!(1, Bank::new().rate("USD", "USD"));
+    }
 }
