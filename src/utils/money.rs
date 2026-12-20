@@ -90,6 +90,9 @@ impl Bank {
     }
 
     pub fn rate(&self, from: &'static str, to: &'static str) -> i32 {
+        if from == to {
+            return 1;
+        }
         self.rates[&Pair::new(from, to)]
     }
 }
