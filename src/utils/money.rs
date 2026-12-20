@@ -1,5 +1,6 @@
 #![allow(dead_code)]
 
+use std::collections::HashMap;
 use std::fmt;
 
 // Dollar
@@ -71,21 +72,25 @@ impl Expression for Sum {
 }
 
 #[derive(Default)]
-pub struct Bank;
+pub struct Bank {
+    rates: HashMap<Pair, i32>,
+}
 
 impl Bank {
     pub fn new() -> Self {
-        Self
+        Self::default()
     }
 
     pub fn reduce(&self, source: &dyn Expression, to: &'static str) -> Money {
         source.reduce(self, to)
     }
 
-    pub fn add_rate(&mut self, _from: &'static str, _to: &'static str, _rate: i32) {}
+    pub fn add_rate(&mut self, from: &'static str, to: &'static str, rate: i32) {
+        self.rates.insert(Pair::new(from, to), rate);
+    }
 
     pub fn rate(&self, from: &'static str, to: &'static str) -> i32 {
-        if from == "CHF" && to == "USD" { 2 } else { 1 }
+        self.rates[&Pair::new(from, to)]
     }
 }
 
