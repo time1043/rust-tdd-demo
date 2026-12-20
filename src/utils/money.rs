@@ -34,10 +34,6 @@ impl Money {
     pub fn equals(&self, other: &Self) -> bool {
         self.amount == other.amount && self.currency == other.currency
     }
-
-    pub fn times(&self, multiplier: i32) -> Self {
-        Self::new(self.amount * multiplier, self.currency)
-    }
 }
 
 impl fmt::Display for Money {
@@ -71,8 +67,8 @@ impl Expression for Money {
         Sum::new(self, addend)
     }
 
-    fn times(&self, _multiplier: i32) -> Self {
-        todo!()
+    fn times(&self, multiplier: i32) -> Self {
+        Self::new(self.amount * multiplier, self.currency)
     }
 }
 
@@ -87,8 +83,8 @@ impl<A: Expression, B: Expression> Expression for Sum<A, B> {
         Sum::new(self, addend)
     }
 
-    fn times(&self, _multiplier: i32) -> Self {
-        todo!()
+    fn times(&self, multiplier: i32) -> Sum<A, B> {
+        Self::new(self.augend.times(multiplier), self.addend.times(multiplier))
     }
 }
 
@@ -126,10 +122,6 @@ pub struct Sum<A: Expression, B: Expression> {
 impl<A: Expression, B: Expression> Sum<A, B> {
     pub fn new(augend: A, addend: B) -> Self {
         Self { augend, addend }
-    }
-
-    pub fn times(&self, multiplier: i32) -> Sum<A, B> {
-        Self::new(self.augend.times(multiplier), self.addend.times(multiplier))
     }
 }
 
