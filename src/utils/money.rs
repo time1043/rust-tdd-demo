@@ -53,21 +53,35 @@ impl fmt::Display for Money {
 // Expression
 // Bank
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MissingRateError {
+    pub from: &'static str,
+    pub to: &'static str,
+}
+
+impl fmt::Display for MissingRateError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "no exchange rate from {} to {}", self.from, self.to)
+    }
+}
+
+impl std::error::Error for MissingRateError {}
+
 pub trait Expression {
-    fn reduce(&self, bank: &Bank, to: &'static str) -> Money;
+    fn reduce(&self, bank: &Bank, to: &'static str) -> Result<Money, MissingRateError>;
 }
 
 impl Expression for Money {
-    fn reduce(&self, bank: &Bank, to: &'static str) -> Money {
-        let rate = bank.rate(self.currency, to);
-        Money::new(self.amount / rate, to)
+    fn reduce(&self, bank: &Bank, to: &'static str) -> Result<Money, MissingRateError> {
+        let rate = bank.rate(self.currency, to)?;
+        Ok(Money::new(self.amount / rate, to))
     }
 }
 
 impl Expression for Sum {
-    fn reduce(&self, _bank: &Bank, to: &'static str) -> Money {
+    fn reduce(&self, _bank: &Bank, to: &'static str) -> Result<Money, MissingRateError> {
         let amount = self.augend.amount + self.addend.amount;
-        Money::new(amount, to)
+        Ok(Money::new(amount, to))
     }
 }
 
@@ -81,7 +95,7 @@ impl Bank {
         Self::default()
     }
 
-    pub fn reduce(&self, source: &dyn Expression, to: &'static str) -> Money {
+    pub fn reduce(&self, source: &dyn Expression, to: &'static str) -> Result<Money, MissingRateError> {
         source.reduce(self, to)
     }
 
@@ -89,11 +103,14 @@ impl Bank {
         self.rates.insert(Pair::new(from, to), rate);
     }
 
-    pub fn rate(&self, from: &'static str, to: &'static str) -> i32 {
+    pub fn rate(&self, from: &'static str, to: &'static str) -> Result<i32, MissingRateError> {
         if from == to {
-            return 1;
+            return Ok(1);
         }
-        self.rates[&Pair::new(from, to)]
+        self.rates
+            .get(&Pair::new(from, to))
+            .copied()
+            .ok_or(MissingRateError { from, to })
     }
 }
 
@@ -155,7 +172,7 @@ mod tests {
 
         let bank = Bank::new();
         let reduced = bank.reduce(&sum, "USD");
-        assert_eq!(dollar(10), reduced);
+        assert_eq!(Ok(dollar(10)), reduced);
     }
 
     #[test]
@@ -173,14 +190,14 @@ mod tests {
 
         let bank = Bank::new();
         let reduced = bank.reduce(&sum, "USD");
-        assert_eq!(dollar(7), reduced);
+        assert_eq!(Ok(dollar(7)), reduced);
     }
 
     #[test]
     fn test_reduce_money() {
         let bank = Bank::new();
         let reduced = bank.reduce(&dollar(1), "USD");
-        assert_eq!(dollar(1), reduced);
+        assert_eq!(Ok(dollar(1)), reduced);
     }
 
     #[test]
@@ -189,11 +206,37 @@ mod tests {
         bank.add_rate("CHF", "USD", 2);
 
         let reduced = bank.reduce(&franc(2), "USD");
-        assert_eq!(dollar(1), reduced);
+        assert_eq!(Ok(dollar(1)), reduced);
     }
 
     #[test]
     fn test_identity_rate() {
-        assert_eq!(1, Bank::new().rate("USD", "USD"));
+        assert_eq!(Ok(1), Bank::new().rate("USD", "USD"));
+    }
+
+    #[test]
+    fn test_missing_rate() {
+        let bank = Bank::new();
+        assert_eq!(
+            Err(MissingRateError {
+                from: "CHF",
+                to: "USD"
+            }),
+            bank.rate("CHF", "USD")
+        );
+    }
+
+    #[test]
+    fn test_reduce_money_missing_rate() {
+        let bank = Bank::new();
+        let err = bank.reduce(&franc(2), "USD").unwrap_err();
+        assert_eq!(
+            MissingRateError {
+                from: "CHF",
+                to: "USD"
+            },
+            err
+        );
+        assert_eq!("no exchange rate from CHF to USD", err.to_string());
     }
 }
