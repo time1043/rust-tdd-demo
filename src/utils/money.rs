@@ -1,6 +1,6 @@
 #![allow(dead_code)]
 
-use std::{any::Any, fmt};
+use std::fmt;
 
 // Dollar
 // ::new()
@@ -52,11 +52,22 @@ impl fmt::Display for Money {
 // Expression
 // Bank
 
-pub trait Expression: Any {}
+pub trait Expression {
+    fn reduce(&self, to: &'static str) -> Money;
+}
 
-impl Expression for Money {}
+impl Expression for Money {
+    fn reduce(&self, _to: &'static str) -> Money {
+        *self
+    }
+}
 
-impl Expression for Sum {}
+impl Expression for Sum {
+    fn reduce(&self, to: &'static str) -> Money {
+        let amount = self.augend.amount + self.addend.amount;
+        Money::new(amount, to)
+    }
+}
 
 #[derive(Default)]
 pub struct Bank;
@@ -67,13 +78,7 @@ impl Bank {
     }
 
     pub fn reduce(&self, source: &dyn Expression, to: &'static str) -> Money {
-        // if source is Money
-        if let Some(money) = (source as &dyn Any).downcast_ref::<Money>() {
-            return *money;
-        }
-        // if source is Sum Expression
-        let sum = (source as &dyn Any).downcast_ref::<Sum>().unwrap();
-        sum.reduce(to)
+        source.reduce(to)
     }
 }
 
@@ -85,11 +90,6 @@ pub struct Sum {
 impl Sum {
     pub fn new(augend: Money, addend: Money) -> Self {
         Self { augend, addend }
-    }
-
-    pub fn reduce(&self, to: &'static str) -> Money {
-        let amount = self.augend.amount + self.addend.amount;
-        Money::new(amount, to)
     }
 }
 
