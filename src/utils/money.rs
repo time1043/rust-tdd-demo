@@ -1,15 +1,17 @@
 #![allow(dead_code)]
 
+use std::any::TypeId;
+
 // Dollar
 // ::new()
 // .times()
 // .amount
 
-pub trait Money {
+pub trait Money: 'static {
     fn amount(&self) -> i32;
 
-    fn equals(&self, other: &Self) -> bool {
-        self.amount() == other.amount()
+    fn equals<T: Money>(&self, other: &T) -> bool {
+        self.amount() == other.amount() && TypeId::of::<Self>() == TypeId::of::<T>()
     }
 }
 
@@ -82,5 +84,8 @@ mod tests {
 
         assert!(Franc::new(5).equals(&Franc::new(5)));
         assert!(!Franc::new(5).equals(&Franc::new(6)));
+
+        assert!(!Dollar::new(5).equals(&Franc::new(5)));
+        assert!(!Franc::new(5).equals(&Dollar::new(5)));
     }
 }
