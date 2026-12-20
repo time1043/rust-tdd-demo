@@ -4,5 +4,5 @@
 - [x] `$5 + $5 = $10`
 - [ ] Return Money from `$5 + $5`
 - [x] Bank.reduce(Money)
-- [ ] Reduce Money with conversion
-- [ ] Reduce(Bank, String)
+- [x] Reduce Money with conversion
+- [x] Reduce(Bank, String)
