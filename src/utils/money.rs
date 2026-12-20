@@ -29,7 +29,7 @@ impl AnyMoney for Dollar {
     }
 
     fn times(&self, multiplier: i32) -> impl AnyMoney {
-        Dollar::new(self.amount * multiplier, self.currency)
+        Money::new(self.amount * multiplier, self.currency)
     }
 }
 
