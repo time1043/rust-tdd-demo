@@ -128,4 +128,13 @@ mod tests {
         assert_eq!(five, sum.augend);
         assert_eq!(five, sum.addend);
     }
+
+    #[test]
+    fn test_reduce_sum() {
+        let sum = Sum::new(dollar(3), dollar(4));
+
+        let bank = Bank::new();
+        let reduced = bank.reduce(&sum, "USD");
+        assert_eq!(dollar(7), reduced);
+    }
 }
