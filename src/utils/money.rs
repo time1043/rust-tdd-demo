@@ -38,8 +38,8 @@ impl Money {
         Self::new(self.amount * multiplier, self.currency)
     }
 
-    pub fn plus(&self, addend: &Self) -> impl Expression {
-        Self::new(self.amount + addend.amount, self.currency)
+    pub fn plus(&self, addend: &Self) -> Sum {
+        Sum::new(*self, *addend)
     }
 }
 
@@ -55,6 +55,8 @@ impl fmt::Display for Money {
 pub trait Expression {}
 
 impl Expression for Money {}
+
+impl Expression for Sum {}
 
 #[derive(Default)]
 pub struct Bank;
