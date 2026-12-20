@@ -21,39 +21,12 @@ pub trait AnyMoney: fmt::Display {
     }
 }
 
-impl AnyMoney for Franc {
-    fn amount(&self) -> i32 {
-        self.amount
-    }
-
-    fn currency(&self) -> &'static str {
-        self.currency
-    }
-}
-
-pub struct Franc {
-    amount: i32,
-    currency: &'static str,
-}
-
-impl Franc {
-    pub fn new(amount: i32, currency: &'static str) -> Self {
-        Self { amount, currency }
-    }
-}
-
 pub fn dollar(amount: i32) -> impl AnyMoney {
     Money::new(amount, "USD")
 }
 
 pub fn franc(amount: i32) -> impl AnyMoney {
-    Franc::new(amount, "CHF")
-}
-
-impl fmt::Display for Franc {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} {}", self.amount, self.currency)
-    }
+    Money::new(amount, "CHF")
 }
 
 pub struct Money {
@@ -130,6 +103,6 @@ mod tests {
 
     #[test]
     fn test_different_class_equality() {
-        assert!(Money::new(10, "CHF").equals(&Franc::new(10, "CHF")));
+        assert!(Money::new(10, "CHF").equals(&Money::new(10, "CHF")));
     }
 }
