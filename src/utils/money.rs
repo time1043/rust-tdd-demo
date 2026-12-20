@@ -15,6 +15,7 @@ pub fn franc(amount: i32) -> Money {
     Money::new(amount, "CHF")
 }
 
+#[derive(Debug, PartialEq, Eq)]
 pub struct Money {
     amount: i32,
     currency: &'static str,
@@ -27,10 +28,6 @@ impl Money {
 
     pub fn currency(&self) -> &'static str {
         self.currency
-    }
-
-    pub fn equals(&self, other: &Self) -> bool {
-        self.amount == other.amount && self.currency == other.currency
     }
 
     pub fn times(&self, multiplier: i32) -> Self {
@@ -52,18 +49,18 @@ mod tests {
     fn test_multiplication() {
         let five = dollar(5);
 
-        assert!(dollar(10).equals(&five.times(2)),);
+        assert!(dollar(10) == five.times(2));
 
-        assert!(dollar(15).equals(&five.times(3)));
+        assert!(dollar(15) == five.times(3));
     }
 
     #[test]
     fn test_equality() {
-        assert!(dollar(5).equals(&dollar(5)));
-        assert!(!dollar(5).equals(&dollar(6)));
+        assert!(dollar(5) == dollar(5));
+        assert!(dollar(5) != dollar(6));
 
-        assert!(!dollar(5).equals(&franc(5)));
-        assert!(!franc(5).equals(&dollar(5)));
+        assert!(dollar(5) != franc(5));
+        assert!(franc(5) != dollar(5));
     }
 
     #[test]
