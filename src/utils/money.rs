@@ -1,13 +1,13 @@
 #![allow(dead_code)]
 
-use std::any::TypeId;
+use std::{any::TypeId, fmt};
 
 // Dollar
 // ::new()
 // .times()
 // .amount
 
-pub trait AnyMoney: 'static {
+pub trait AnyMoney: fmt::Display + 'static {
     fn amount(&self) -> i32;
 
     fn currency(&self) -> &str;
@@ -77,6 +77,18 @@ pub fn franc(amount: i32) -> impl AnyMoney {
     Franc::new(amount, "CHF")
 }
 
+impl fmt::Display for Dollar {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} {}", self.amount, self.currency)
+    }
+}
+
+impl fmt::Display for Franc {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} {}", self.amount, self.currency)
+    }
+}
+
 pub struct Money {
     amount: i32,
     currency: &'static str,
@@ -102,6 +114,12 @@ impl AnyMoney for Money {
     }
 }
 
+impl fmt::Display for Money {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} {}", self.amount, self.currency)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -110,7 +128,7 @@ mod tests {
     fn test_dollar_multiplication() {
         let five = dollar(5);
 
-        assert!(dollar(10).equals(&five.times(2)));
+        assert!(dollar(10).equals(&five.times(2)),);
 
         assert!(dollar(15).equals(&five.times(3)));
     }
@@ -119,7 +137,12 @@ mod tests {
     fn test_franc_multiplication() {
         let five = franc(5);
 
-        assert!(franc(10).equals(&five.times(2)));
+        assert!(
+            franc(10).equals(&five.times(2)),
+            "expected: <{}>, but was: <{}>",
+            franc(10),     // Franc
+            five.times(2)  // Money
+        );
 
         assert!(franc(15).equals(&five.times(3)));
     }
