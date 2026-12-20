@@ -1,5 +1,6 @@
 #![allow(dead_code)]
 
+use std::collections::HashMap;
 use std::fmt;
 
 // Dollar
@@ -53,32 +54,46 @@ impl fmt::Display for Money {
 // Bank
 
 pub trait Expression {
-    fn reduce(&self, to: &'static str) -> Money;
+    fn reduce(&self, bank: &Bank, to: &'static str) -> Money;
 }
 
 impl Expression for Money {
-    fn reduce(&self, _to: &'static str) -> Money {
-        *self
+    fn reduce(&self, bank: &Bank, to: &'static str) -> Money {
+        let rate = bank.rate(self.currency, to);
+        Money::new(self.amount / rate, to)
     }
 }
 
 impl Expression for Sum {
-    fn reduce(&self, to: &'static str) -> Money {
+    fn reduce(&self, _bank: &Bank, to: &'static str) -> Money {
         let amount = self.augend.amount + self.addend.amount;
         Money::new(amount, to)
     }
 }
 
 #[derive(Default)]
-pub struct Bank;
+pub struct Bank {
+    rates: HashMap<Pair, i32>,
+}
 
 impl Bank {
     pub fn new() -> Self {
-        Self
+        Self::default()
     }
 
     pub fn reduce(&self, source: &dyn Expression, to: &'static str) -> Money {
-        source.reduce(to)
+        source.reduce(self, to)
+    }
+
+    pub fn add_rate(&mut self, from: &'static str, to: &'static str, rate: i32) {
+        self.rates.insert(Pair::new(from, to), rate);
+    }
+
+    pub fn rate(&self, from: &'static str, to: &'static str) -> i32 {
+        if from == to {
+            return 1;
+        }
+        self.rates[&Pair::new(from, to)]
     }
 }
 
@@ -90,6 +105,18 @@ pub struct Sum {
 impl Sum {
     pub fn new(augend: Money, addend: Money) -> Self {
         Self { augend, addend }
+    }
+}
+
+#[derive(PartialEq, Eq, Hash)]
+struct Pair {
+    from: &'static str,
+    to: &'static str,
+}
+
+impl Pair {
+    fn new(from: &'static str, to: &'static str) -> Self {
+        Self { from, to }
     }
 }
 
@@ -154,5 +181,19 @@ mod tests {
         let bank = Bank::new();
         let reduced = bank.reduce(&dollar(1), "USD");
         assert_eq!(dollar(1), reduced);
+    }
+
+    #[test]
+    fn test_reduce_money_different_currency() {
+        let mut bank = Bank::new();
+        bank.add_rate("CHF", "USD", 2);
+
+        let reduced = bank.reduce(&franc(2), "USD");
+        assert_eq!(dollar(1), reduced);
+    }
+
+    #[test]
+    fn test_identity_rate() {
+        assert_eq!(1, Bank::new().rate("USD", "USD"));
     }
 }
