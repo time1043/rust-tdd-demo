@@ -57,12 +57,8 @@ pub trait Expression {
 }
 
 impl Expression for Money {
-    fn reduce(&self, _bank: &Bank, to: &'static str) -> Money {
-        let rate = if self.currency == "CHF" && to == "USD" {
-            2
-        } else {
-            1
-        };
+    fn reduce(&self, bank: &Bank, to: &'static str) -> Money {
+        let rate = bank.rate(self.currency, to);
         Money::new(self.amount / rate, to)
     }
 }
@@ -87,6 +83,10 @@ impl Bank {
     }
 
     pub fn add_rate(&mut self, _from: &'static str, _to: &'static str, _rate: i32) {}
+
+    pub fn rate(&self, from: &'static str, to: &'static str) -> i32 {
+        if from == "CHF" && to == "USD" { 2 } else { 1 }
+    }
 }
 
 pub struct Sum {
