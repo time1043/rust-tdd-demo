@@ -16,7 +16,9 @@ pub trait AnyMoney: fmt::Display {
         self.amount() == other.amount() && self.currency() == other.currency()
     }
 
-    fn times(&self, multiplier: i32) -> impl AnyMoney;
+    fn times(&self, multiplier: i32) -> impl AnyMoney {
+        Money::new(self.amount() * multiplier, self.currency())
+    }
 }
 
 impl AnyMoney for Dollar {
@@ -27,10 +29,6 @@ impl AnyMoney for Dollar {
     fn currency(&self) -> &'static str {
         self.currency
     }
-
-    fn times(&self, multiplier: i32) -> impl AnyMoney {
-        Money::new(self.amount * multiplier, self.currency)
-    }
 }
 
 impl AnyMoney for Franc {
@@ -40,10 +38,6 @@ impl AnyMoney for Franc {
 
     fn currency(&self) -> &'static str {
         self.currency
-    }
-
-    fn times(&self, multiplier: i32) -> impl AnyMoney {
-        Money::new(self.amount * multiplier, self.currency)
     }
 }
 
@@ -107,10 +101,6 @@ impl AnyMoney for Money {
 
     fn currency(&self) -> &'static str {
         self.currency
-    }
-
-    fn times(&self, multiplier: i32) -> impl AnyMoney {
-        Money::new(self.amount * multiplier, self.currency)
     }
 }
 
